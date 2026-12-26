@@ -54,7 +54,16 @@ Oddiy demo uchun tashqi xizmat sozlamalari berilmagan muhitda `MODE=demo APP_ENV
 7. Xaridor `Profilga ulash` ni bosadi. Marketapp bergan Telegram havolasini xaridorning o‘zi ochib tasdiqlaydi. Server profil ID’sini tekshiradi va aynan shu sovg‘ani joylashga rozilikdan keyin `display` so‘rovini yuboradi. Marketapp hisob bog‘lanishini saqlaydi. Yordam menyusida uni uzish mumkin. Uzish allaqachon ko‘rsatilgan sovg‘ani darhol yashirmaydi.
 8. Ijara muddati Marketapp’dagi `end_time` bo‘yicha tugaydi. Blockchain va Telegram’da ko‘rsatishni yakunlash provayder zimmasida. Haqiqiy profilga ulanish va keyinchalik o‘chishi pilotda tekshiriladi.
 
-## Kelgusi joylash uchun ma’lumot
+## Railway’da API’ni tekshirish
+
+1. Repo ildizidagi `Dockerfile` API’ni ishga tushiradi. Railway’da `Start Command` bo‘sh qolsin. Konteyner `PORT` ni o‘qiydi, u berilmasa `8000` ni ishlatadi. Domenning target porti shu portga mos bo‘lsin.
+2. `MODE=live`, `APP_ENV=production`, `ENABLE_SALES=no` va quyidagi jadvaldagi ishchi qiymatlarni kiriting. `APP_URL` uchun Mini App domenini, masalan `https://my-app.up.railway.app` ni ishlating. Alohida sayt bo‘lmasa `WEB_URL` bo‘sh qoladi. Yangi savdo yopiq bo‘lsa ham API haqiqiy xizmatlarga ulanishi mumkin.
+3. `Healthcheck Path` uchun `/health` ni tanlang. Ishga tushishda `GIFTY_CONFIG` chiqsa, shu satrda ko‘rsatilgan maydonlarni tekshiring. Qiymatlarni yoki tokenlarni chatga yubormang.
+4. `/health` ishlasa-yu, bosh sahifa 403 qaytarsa, `APP_URL` ni va ishonchli HTTPS proksi sozlamasini tekshiring. Uvicorn `FORWARDED_ALLOW_IPS` orqali qaysi proksilarga ishonishni belgilaydi. [Proksi va kirish talablari](docs/security.md).
+
+Bu konteynerda polling va worker avtomatik ishga tushmaydi. Bitta SQLite faylidan foydalanadigan jarayonlar uchun doimiy, yozish mumkin bo‘lgan umumiy disk zarur. [Railway portlari](https://docs.railway.com/deployments/healthchecks) · [Doimiy disk](https://docs.railway.com/volumes)
+
+## Docker Compose orqali joylash
 
 Quyidagi joylash va jonli sinov amallari audit doirasida bajarilmadi. Lokal sinov uchun ular kerak emas.
 
@@ -72,7 +81,7 @@ Quyidagi joylash va jonli sinov amallari audit doirasida bajarilmadi. Lokal sino
 | `BOT_TOKEN`, `MARKETAPP_TOKEN` | Tegishli xizmatlarning maxfiy kalitlari. Marketapp tokeni prefikssiz |
 | `APP_URL` | `https://gifts.example.org` shaklidagi o‘z domeningiz |
 | `ADMIN_ID` | Operatorning raqamli Telegram ID’si |
-| `SUPPORT_USERNAME` | Yordam akkaunti, @ belgisiz |
+| `SUPPORT_USERNAME` | Yordam akkaunti, masalan `@my_support` yoki `my_support`. Nom 5–32 ta lotin harfi, raqam yoki pastki chiziqdan iborat |
 | `OPERATOR_WALLET` | Kalitga bog‘langan hamyonning ommaviy raw manzili, `0:` va 64 ta hex belgi |
 | `CUSTOMER_PREFIX` | Bot uchun noyob, o‘zgarmas qisqa nom. Marketapp mijoz raqami shu nom va tasdiqlangan Telegram ID’dan tuziladi |
 | `WEB_URL` | Mustaqil sayt uchun `https://shop.example.org` shaklidagi alohida domen. Bo‘sh bo‘lsa sayt orqali so‘mda savdo o‘chadi |

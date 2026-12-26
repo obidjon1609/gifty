@@ -7,44 +7,77 @@ WEB = Path(__file__).parent / "web"
 DAY = 86400
 
 
+def _text(name, default="", *, secret=False):
+    # Read at Settings construction so startup and preflight see the same environment.
+    return field(default_factory=lambda: os.getenv(name, default), repr=not secret)
+
+
+def _integer(name):
+    def read():
+        try:
+            return int(os.getenv(name, "0"))
+        except ValueError:
+            # int() errors otherwise include the raw input in the traceback.
+            raise ValueError(
+                f"GIFTY_CONFIG | {name} butun son bo‘lishi kerak"
+            ) from None
+
+    return field(default_factory=read)
+
+
+def _origin(value):
+    value = value.strip().lower().rstrip("/")
+    if re.fullmatch(r"[a-z0-9-]+\.up\.railway\.app", value):
+        return "https://" + value
+    return value
+
+
 @dataclass(frozen=True)
 class Settings:
-    mode: str = field(default_factory=lambda: os.getenv("MODE", ""))
-    transport: str = field(
-        default_factory=lambda: os.getenv("BOT_TRANSPORT", "polling")
+    mode: str = _text("MODE")
+    transport: str = _text("BOT_TRANSPORT", "polling")
+    webhook_secret: str = _text("TELEGRAM_WEBHOOK_SECRET", secret=True)
+    db: str = _text("DB_FILE", "data/gifty.sqlite3")
+    token: str = _text("BOT_TOKEN", secret=True)
+    url: str = _text("APP_URL")
+    provider: str = _text("MARKETAPP_TOKEN", secret=True)
+    ton_token: str = _text("TONAPI_TOKEN", secret=True)
+    admin: int = _integer("ADMIN_ID")
+    wallet: str = _text("OPERATOR_WALLET")
+    support: str = _text("SUPPORT_USERNAME")
+    rate: int = _integer("STARS_PER_TON")
+    fee: int = _integer("FEE_STARS")
+    overhead: int = _integer("MAX_EXTRA_NANO")
+    sales: bool = field(default_factory=lambda: os.getenv("ENABLE_SALES") == "yes")
+    allow_sellable: bool = field(
+        default_factory=lambda: os.getenv("ALLOW_SELLABLE") == "yes"
     )
-    webhook_secret: str = field(
-        default_factory=lambda: os.getenv("TELEGRAM_WEBHOOK_SECRET", ""), repr=False
+    telegram_test: bool = field(
+        default_factory=lambda: os.getenv("TELEGRAM_TEST") == "yes"
     )
-    db: str = os.getenv("DB_FILE", "data/gifty.sqlite3")
-    token: str = field(default=os.getenv("BOT_TOKEN", ""), repr=False)
-    url: str = os.getenv("APP_URL", "").rstrip("/")
-    provider: str = field(default=os.getenv("MARKETAPP_TOKEN", ""), repr=False)
-    ton_token: str = field(default=os.getenv("TONAPI_TOKEN", ""), repr=False)
-    admin: int = int(os.getenv("ADMIN_ID", "0"))
-    wallet: str = os.getenv("OPERATOR_WALLET", "")
-    support: str = os.getenv("SUPPORT_USERNAME", "")
-    rate: int = int(os.getenv("STARS_PER_TON", "0"))
-    fee: int = int(os.getenv("FEE_STARS", "0"))
-    overhead: int = int(os.getenv("MAX_EXTRA_NANO", "0"))
-    sales: bool = os.getenv("ENABLE_SALES", "no") == "yes"
-    allow_sellable: bool = os.getenv("ALLOW_SELLABLE", "no") == "yes"
-    telegram_test: bool = os.getenv("TELEGRAM_TEST", "no") == "yes"
-    namespace: str = os.getenv("CUSTOMER_PREFIX", "gifty")
+    namespace: str = _text("CUSTOMER_PREFIX", "gifty")
+    pilot: str = _text("PILOT_IDS")
+    max_nano: int = _integer("MAX_RENT_NANO")
 
-    pilot: str = os.getenv("PILOT_IDS", "")
-    max_nano: int = int(os.getenv("MAX_RENT_NANO", "0"))
+    uzs_rate: int = _integer("UZS_PER_TON")
+    fee_uzs: int = _integer("FEE_UZS")
+    web_url: str = _text("WEB_URL")
+    client_id: str = _text("TELEGRAM_CLIENT_ID")
+    click_id: str = _text("CLICK_MERCHANT_ID")
+    click_service: str = _text("CLICK_SERVICE_ID")
+    click_secret: str = _text("CLICK_SECRET", secret=True)
+    payme_id: str = _text("PAYME_MERCHANT_ID")
+    payme_key: str = _text("PAYME_KEY", secret=True)
+    payme_login: str = _text("PAYME_LOGIN", "Paycom")
 
-    uzs_rate: int = int(os.getenv("UZS_PER_TON", "0"))
-    fee_uzs: int = int(os.getenv("FEE_UZS", "0"))
-    web_url: str = os.getenv("WEB_URL", "").rstrip("/")
-    client_id: str = os.getenv("TELEGRAM_CLIENT_ID", "")
-    click_id: str = os.getenv("CLICK_MERCHANT_ID", "")
-    click_service: str = os.getenv("CLICK_SERVICE_ID", "")
-    click_secret: str = field(default=os.getenv("CLICK_SECRET", ""), repr=False)
-    payme_id: str = os.getenv("PAYME_MERCHANT_ID", "")
-    payme_key: str = field(default=os.getenv("PAYME_KEY", ""), repr=False)
-    payme_login: str = os.getenv("PAYME_LOGIN", "Paycom")
+    def __post_init__(self):
+        # Both the bot and Mini App add the @ when displaying the username.
+        object.__setattr__(self, "support", self.support.strip().removeprefix("@"))
+        object.__setattr__(self, "url", _origin(self.url))
+        object.__setattr__(self, "web_url", _origin(self.web_url))
+        object.__setattr__(self, "wallet", self.wallet.strip())
+        if re.fullmatch(r" *[0-9]+ *(, *[0-9]+ *)*", self.pilot):
+            object.__setattr__(self, "pilot", self.pilot.replace(" ", ""))
 
     def gateways(self):
         if self.mode == "demo":
@@ -124,32 +157,46 @@ class Settings:
             raise ValueError(
                 "Telegram test serveri faqat ajratilgan mock provayder bilan ishlaydi."
             )
-        if not (
-            self.provider.strip()
-            and self.token.strip()
-            and re.fullmatch(r"https://[a-z0-9.-]+", self.url)
-            and type(self.admin) is int
-            and 0 < self.admin < 2**53
-            and 0 < self.rate <= 1000000
-            and 0 < self.uzs_rate <= 1000000000
-            and 0 <= self.fee_uzs <= 100000000
-            and (
-                not self.web_url
-                or (
-                    re.fullmatch(r"https://[a-z0-9.-]+", self.web_url)
-                    and self.web_url != self.url
-                    and self.client_id.isdigit()
-                    and self.gateways()
-                )
-            )
-            and 0 <= self.fee <= 10000
-            and self.overhead > 0
-            and self.max_nano > 0
-            and (
-                self.pilot in ("", "*") or re.fullmatch(r"[0-9]+(,[0-9]+)*", self.pilot)
-            )
-            and re.fullmatch(r"0:[A-Fa-f0-9]{64}", self.wallet)
-            and re.fullmatch(r"[a-zA-Z0-9_]{5,32}", self.support)
-            and re.fullmatch(r"[A-Za-z0-9_-]{1,24}", self.namespace)
+        errors = []
+        if not self.provider.strip():
+            errors.append("MARKETAPP_TOKEN kerak")
+        if not self.token.strip():
+            errors.append("BOT_TOKEN kerak")
+        if not re.fullmatch(r"https://[a-z0-9.-]+", self.url):
+            errors.append("APP_URL (https://domen, yo‘lsiz)")
+        if type(self.admin) is not int or not 0 < self.admin < 2**53:
+            errors.append("ADMIN_ID (musbat Telegram ID)")
+        if not 0 < self.rate <= 1000000:
+            errors.append("STARS_PER_TON (1–1000000)")
+        if not 0 < self.uzs_rate <= 1000000000:
+            errors.append("UZS_PER_TON (1–1000000000)")
+        if not 0 <= self.fee_uzs <= 100000000:
+            errors.append("FEE_UZS (0–100000000)")
+        if self.web_url:
+            if (
+                not re.fullmatch(r"https://[a-z0-9.-]+", self.web_url)
+                or self.web_url == self.url
+            ):
+                errors.append("WEB_URL (APP_URL dan alohida HTTPS domen)")
+            if not self.client_id.isdigit():
+                errors.append("TELEGRAM_CLIENT_ID (WEB_URL uchun raqamli ID)")
+            if not self.gateways():
+                errors.append("WEB_URL uchun Click yoki Payme rekvizitlari kerak")
+        if not 0 <= self.fee <= 10000:
+            errors.append("FEE_STARS (0–10000)")
+        if self.overhead <= 0:
+            errors.append("MAX_EXTRA_NANO (musbat son)")
+        if self.max_nano <= 0:
+            errors.append("MAX_RENT_NANO (musbat son)")
+        if self.pilot not in ("", "*") and not re.fullmatch(
+            r"[0-9]+(,[0-9]+)*", self.pilot
         ):
-            raise ValueError("Live sozlamalarini .env.example bo‘yicha tekshiring")
+            errors.append("PILOT_IDS (vergul bilan ajratilgan raqamli ID’lar)")
+        if not re.fullmatch(r"0:[A-Fa-f0-9]{64}", self.wallet):
+            errors.append("OPERATOR_WALLET (0: va 64 ta hex belgi)")
+        if not re.fullmatch(r"[a-zA-Z0-9_]{5,32}", self.support):
+            errors.append("SUPPORT_USERNAME (5–32 ta lotin harfi, raqam yoki _)")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,24}", self.namespace):
+            errors.append("CUSTOMER_PREFIX (1–24 ta lotin harfi, raqam, _ yoki -)")
+        if errors:
+            raise ValueError("GIFTY_CONFIG | " + " | ".join(errors))
