@@ -30,6 +30,17 @@ const demo=()=>cfg.mode==='demo';
 const now=()=>Math.floor(Date.now()/1000);
 const fresh=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 const sheet=$('#sheet'),body=$('#body'),grid=$('#grid');
+// Seasonal assets are optional: a partial static-asset failure must not break rental.
+const experience=window.GiftyExperience||{
+ VERSION:'5.3.0',motionAllowed:()=>false,
+ PublicCache:class{clear(){}get(_path,load){return load()}},
+ createLoader:()=>{let seq=0;return{
+   begin(message){$('#loadingLabel').textContent=message;$('#loading').hidden=false;grid.setAttribute('aria-busy','true');return ++seq},
+   end(id){if(id===seq){$('#loading').hidden=true;grid.setAttribute('aria-busy','false')}}
+ }}
+};
+const loader=experience.createLoader(document,window),catalogCache=new experience.PublicCache();
+let entranceTimer;
 
 const filters=['gift_type','model','backdrop','pattern'];
 const labels={gift_type:'Turi',model:'Model',backdrop:'Fon',pattern:'Naqsh',days:'Muddat',min_uzs:'Kamida',max_uzs:'Ko‘pi bilan'};
@@ -60,10 +71,10 @@ function art(g){
  const c=g.colors,mask=g.pattern_image;
  if(g.source==='tonapi'){
    const local=g.local||'';
-   return `<span class="art tonArt" role="img" aria-label="${esc(g.name)}"><img loading="lazy" src="${esc(local||g.image)}" data-fallback="${esc(local?g.image:g.fallback||'')}" alt="" referrerpolicy="no-referrer"></span>`
+   return `<span class="art tonArt" role="img" aria-label="${esc(g.name)}"><img loading="lazy" decoding="async" src="${esc(local||g.image)}" data-fallback="${esc(local?g.image:g.fallback||'')}" alt="" referrerpolicy="no-referrer"></span>`
  }
  const pat=c?Array.from({length:14},(_,i)=>`<i style="--p:${i}"></i>`).join(''):'';
- return `<span class="art ${c?'sample':''}" ${c?`style="--a:${c.centerColor};--b:${c.edgeColor};--shade:${c.patternColor};--mask:url('${esc(mask)}')"`:''} role="img" aria-label="${esc(g.name)}">${pat}${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" referrerpolicy="no-referrer">`:icon('box')}</span>`
+ return `<span class="art ${c?'sample':''}" ${c?`style="--a:${c.centerColor};--b:${c.edgeColor};--shade:${c.patternColor};--mask:url('${esc(mask)}')"`:''} role="img" aria-label="${esc(g.name)}">${pat}${g.image?`<img loading="lazy" decoding="async" src="${esc(g.image)}" alt="" referrerpolicy="no-referrer">`:icon('box')}</span>`
 }
 document.addEventListener('error',e=>{if(e.target.matches?.('.art img')){const target=e.target;if(target.dataset.fallback){target.src=target.dataset.fallback;delete target.dataset.fallback}else target.outerHTML=icon('box')}},true)
 function dropdown(k,value){
@@ -129,7 +140,7 @@ async function api(path,data,idem){
  if(data){headers['Content-Type']='application/json';options.body=JSON.stringify(data)}
  const r=await fetch('/v1'+path,options);
  const x=await r.json().catch(()=>({}));
- if(!r.ok){const error=Error((typeof x.detail==='string'?x.detail:'So‘rov bajarilmadi.')+(x.retry_after?' '+x.retry_after+' soniya kuting.':''));error.status=r.status;error.retryAfter=x.retry_after;throw error}
+ if(!r.ok){if(r.status===401||r.status===403)catalogCache.clear();const error=Error((typeof x.detail==='string'?x.detail:'So‘rov bajarilmadi.')+(x.retry_after?' '+x.retry_after+' soniya kuting.':''));error.status=r.status;error.retryAfter=x.retry_after;throw error}
  return x
 }
 function nav(){
@@ -231,7 +242,13 @@ function render(){
 function empty(t,p,k){return `<div class="empty">${icon(k)}<h3>${t}</h3><p>${p}</p>${btn('home','Katalogga qaytish','','soft')}</div>`}
 async function openTab(t,more=false){
  const requestId=++refreshId;tab=t;
+ const append=more&&!chain&&['all','fav'].includes(t);
+ const loadingId=loader.begin(t==='orders'?'Ijaralar yuklanmoqda…':t==='admin'?'Boshqaruv yuklanmoqda…':'NFT’lar yuklanmoqda…');
+ if(!append){clearTimeout(entranceTimer);grid.classList.remove('entering');grid.innerHTML='';}
+ $('#more').disabled=true;
+ try{
  if(!more){if(!chain)$('#search').value='';offset=0;window.scrollTo(0,0)}
+ nav();
  if(t==='admin'){
    if(!cfg.admin)throw Error('Ruxsat yo‘q.');
    const [data,currentPanel]=await Promise.all([api('/operator/orders'),api('/operator/panel')]);
@@ -245,7 +262,7 @@ async function openTab(t,more=false){
    const params=new URLSearchParams({limit:'24'});
    if(more&&cursor)params.set('cursor',cursor);
    if(rentKind==='usernames'&&cfg.allow_sellable)params.set('include_sellable','true');
-   if(!more){items=[];cursor=null;nav();grid.innerHTML='<div class="empty">Takliflar yuklanmoqda…</div>'}
+   if(!more){items=[];cursor=null;nav()}
    let page;
    try{page=await api('/rent/'+rentKind+'?'+params)}
    catch(e){if(requestId===refreshId){cursor=null;nav();grid.innerHTML=empty('Yuklanmadi',esc(e.message),'lab')}throw e}
@@ -264,7 +281,8 @@ async function openTab(t,more=false){
      if(order.startsWith('number_'))all.sort((a,b)=>(a.serial-b.serial)*(order.endsWith('asc')?1:-1));
      total=all.length;if(offset>=total)offset=0;items=all.slice(offset,offset+pageSize);options=chainOptions
    }else{
-     const page=await api('/ton/nfts?'+params);
+     const path='/ton/nfts?'+params;
+     const page=await catalogCache.get(path,()=>api(path));
      if(requestId!==refreshId)return;
      total=page.total;catalogSize=page.indexed;collectionCount=page.collections;
      items=page.items;options=chainOptions=page.facets;cursor=null;
@@ -289,7 +307,19 @@ async function openTab(t,more=false){
    items=Array.from(new Map([...(more?items:[]),...page.items].map(g=>[g.id,g])).values());
    cursor=page.cursor
  }
- render()
+ render();
+ if(!append&&experience.motionAllowed(window)){
+   clearTimeout(entranceTimer);grid.classList.add('entering');
+   entranceTimer=setTimeout(()=>grid.classList.remove('entering'),520);
+ }
+ }catch(e){
+   if(requestId!==refreshId)return;
+   if(!append){items=[];cursor=null;nav();grid.innerHTML=empty('Ma’lumot yuklanmadi',esc(e.message),'lab')+btn('refresh','Qayta urinish','','soft')}
+   throw e;
+ }finally{
+   loader.end(loadingId);
+   if(requestId===refreshId)$('#more').disabled=false;
+ }
 }
 
 function detail(){
@@ -393,7 +423,7 @@ async function profile(id,start=true){
 }
 async function prepare(id){
  if(!tc){
-   await new Promise((ok,no)=>{let s=document.createElement('script');s.src='/assets/tonconnect-ui.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+   await new Promise((ok,no)=>{let s=document.createElement('script');s.src='/assets/tonconnect-ui.min.js?v='+experience.VERSION;s.onload=ok;s.onerror=no;document.head.append(s)});
    tc=new TON_CONNECT_UI.TonConnectUI({manifestUrl:location.origin+'/tonconnect-manifest.json'});
    await tc.connectionRestored
  }
@@ -458,7 +488,7 @@ async function action(k,id){
    }else $('#offerText').textContent=check.state==='busy'?'Bu NFT hozir band.':check.state==='not_listed'?'Bu NFT uchun ijara taklifi topilmadi.':'Taklifni to‘liq tekshirib bo‘lmadi.';
    break
  }
- case 'logout':await api('/web/logout',{});location.reload();break;
+ case 'logout':catalogCache.clear();await api('/web/logout',{});location.reload();break;
  case 'discount':popup('<h2>Muddat uchun chegirma</h2><p>Eng yuqori mos chegirma butun ijara narxiga bir marta qo‘llanadi.</p><div class="bands"><b>1–15 kun</b><span>0%</span><b>16–25 kun</b><span>15%</span><b>26–50 kun</b><span>20%</span><b>51 kundan</b><span>25%</span></div><p>Chegirma alohida xizmat haqiga tatbiq etilmaydi.</p>'+btn('close','Tushunarli','','primary full'));break;
  case 'filters':filterSheet();break;
  case 'apply':{
@@ -478,7 +508,7 @@ async function action(k,id){
  if(chain){if(fav.has(id))savedTon[id]=items.find(x=>x.id===id);else delete savedTon[id];save('gifty.savedTon',savedTon)}
  if(tab==='fav'&&chain)await openTab(tab,true);else render();break;
  case 'home':choices={};$('#search').value='';await openTab('all');break;
- case 'refresh':await openTab(tab);break;
+ case 'refresh':catalogCache.clear();await openTab(tab);break;
  case 'orders':sheet.close();await openTab('orders');break;
  case 'select':current=items.find(g=>g.id===id);days=+choices.days||current.min;method=cfg.methods[0]||'stars';key=fresh();detail();break;
  case 'step':days=Math.max(current.min,Math.min(current.max,Math.floor(days)+Number(id)));updateBill();break;
@@ -562,15 +592,17 @@ $('#sort').onchange=e=>{$('#sortName').textContent=e.target.selectedOptions[0].t
 $('#more').onclick=()=>openTab(tab,true).catch(fail);
 document.addEventListener('submit',e=>e.preventDefault());
 async function start(){
+ const loadingId=loader.begin('Katalog tayyorlanmoqda…',{immediate:true});
  try{if(web&&(tg?.initData||location.hash.includes('tgWebAppData=')))throw Error('Telegram ichida faqat botdan Stars orqali davom eting.');
  if(web&&!(await webLogin()))return;
  if(tg?.initData&&!web&&!miniSession){
     const session=await api('/auth/telegram',{});
     if(!session.access_token)throw Error('Botdan qayta oching.');
-    miniSession=session.access_token;
+    catalogCache.clear();miniSession=session.access_token;
  }
  cfg=await api('/me');
  if(tg?.initData&&(cfg.channel!=='telegram'||cfg.methods.length!==1||cfg.methods[0]!=='stars'))throw Error('Telegram to‘lov kanali mos emas.');const params=new URLSearchParams(location.search);chain=!params.has('rent');nav();await openTab(params.has('panel')&&cfg.admin?'admin':params.has('orders')?'orders':'all')}
  catch(e){grid.innerHTML=`<div class="empty">${esc(e.message)}<br><button class="soft" id="retry">Qayta urinish</button></div>`;$('#retry').onclick=start}
+ finally{loader.end(loadingId)}
 }
 start();

@@ -110,7 +110,34 @@ def create_app(settings=None, market=None, bot=None, ton_client=None):
             res = await errors(req, exc)
         res.headers["Referrer-Policy"] = "no-referrer"
         res.headers["X-Content-Type-Options"] = "nosniff"
-        if req.url.path.startswith("/v1") or req.url.path == webhook.PATH:
+        # Versioned, public UI files are immutable. All other responses (including
+        # HTML with authentication bootstrap, quotes, orders and webhook) are no-store.
+        path = req.url.path
+        versioned = {
+            "/assets/" + name for name in (
+                "style.css", "glass.css", "studio.css", "experience.css",
+                "app.js", "admin.js", "experience.js", "logo.svg", "manrope.woff2",
+                "loading.mp4", "loading.webp", "tonconnect-ui.min.js",
+            )
+        }
+        if (
+            req.method in ("GET", "HEAD")
+            and res.status_code in (200, 206, 304)
+            and path in versioned
+        ):
+            res.headers["Cache-Control"] = (
+                "public, max-age=31536000, immutable"
+                if req.url.query == "v=5.3.0"
+                else "public, max-age=3600, must-revalidate"
+            )
+        elif (
+            req.method in ("GET", "HEAD")
+            and res.status_code in (200, 206, 304)
+            and path.startswith(("/assets/gifts/", "/assets/ton/"))
+            and path.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".svg"))
+        ):
+            res.headers["Cache-Control"] = "public, max-age=3600, must-revalidate"
+        else:
             res.headers["Cache-Control"] = "no-store"
         return res
 
@@ -173,7 +200,7 @@ def create_app(settings=None, market=None, bot=None, ton_client=None):
         if demo or web(request):
             src = (WEB / "index.html").read_text(encoding="utf-8")
             login = (
-                '<script src="https://oauth.telegram.org/js/telegram-login.js?6"></script>'
+                '<script defer src="https://oauth.telegram.org/js/telegram-login.js?6"></script>'
                 if web(request)
                 else ""
             )
@@ -181,7 +208,7 @@ def create_app(settings=None, market=None, bot=None, ton_client=None):
                 src = src.replace('<html lang="uz">', '<html lang="uz" data-web="1">')
             return HTMLResponse(
                 src.replace(
-                    '<script src="https://telegram.org/js/telegram-web-app.js?62"></script>',
+                    '<script defer src="https://telegram.org/js/telegram-web-app.js?62"></script>',
                     login,
                 )
             )

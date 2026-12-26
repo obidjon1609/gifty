@@ -1,8 +1,10 @@
-# Gifty 5.2 · NFT Renter API va Telegram Gifts ijarasi
+# Gifty 5.3 · NFT Renter API va Telegram Gifts ijarasi
 
 O‘zbekcha Telegram bot, iOS Glass uslubidagi Mini App, mustaqil veb-sayt va FastAPI servisi. Ijara manbasi [Marketapp](https://api.marketapp.org/docs/). Umumiy TON katalogini API orqali o‘qish mumkin. Ijara faqat Marketapp taklifi bo‘lgan Telegram sovg‘alariga tegishli. Profilga ko‘rsatish huquqi vaqtinchalik. Loyiha NFT’ni foydalanuvchi hamyoniga ko‘chirmaydi.
 
 [5.2 kirish tartibi va webhook](docs/security.md) · [Marketapp qamrovi va sinov dalillari](docs/Gifty-Rent-Audit-v5.2.md)
+
+**5.3 Mini App** · To‘rt fasl, mahalliy soatga mos glass uslubi, original 2 soniyali 3D yuklanish videosi, qidiruv katalogi uchun qisqa RAM cache va versiyalangan ommaviy assetlar. Ijara/to‘lov ma’lumotlari cache qilinmaydi. [Dizayn, xavfsiz caching va sinov dalillari](docs/experience.md).
 
 **5.2 qamrovi** · `/rent` orqali sovg‘alar, `/usernames` va `/numbers` orqali faqat ko‘rish uchun takliflar ochiladi. Mini App’da «Marketapp ijarasi» bo‘limida tur tanlanadi. Username va raqamlar uchun buyurtma, to‘lov va aktivatsiya yopiq. Raqamning faqat oxirgi uchta raqami ko‘rsatiladi. Fragment va egasi nomidan e’lon berish faqat mockda tekshiriladi. Hozircha mijozga muddat eslatmasi yuborilmaydi.
 

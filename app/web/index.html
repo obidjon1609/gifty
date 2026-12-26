@@ -5,23 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f8fc">
 <title>Gifty · NFT ijarasi</title>
-<link rel="icon" href="/assets/logo.svg">
-<link rel="stylesheet" href="/assets/style.css">
-<link rel="stylesheet" href="/assets/glass.css">
-<script src="https://telegram.org/js/telegram-web-app.js?62"></script>
-<link rel="stylesheet" href="/assets/studio.css">
-<script defer src="/assets/admin.js"></script>
-<script defer src="/assets/app.js"></script>
+<link rel="icon" href="/assets/logo.svg?v=5.3.0">
+<link rel="stylesheet" href="/assets/style.css?v=5.3.0">
+<link rel="stylesheet" href="/assets/glass.css?v=5.3.0">
+<script defer src="https://telegram.org/js/telegram-web-app.js?62"></script>
+<link rel="stylesheet" href="/assets/studio.css?v=5.3.0">
+<link rel="preload" href="/assets/manrope.woff2?v=5.3.0" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/experience.css?v=5.3.0">
+<script defer src="/assets/experience.js?v=5.3.0"></script>
+<script defer src="/assets/admin.js?v=5.3.0"></script>
+<script defer src="/assets/app.js?v=5.3.0"></script>
 </head>
 <body>
 <header><div class="wrap bar">
-<button class="brand" data-tab="all"><img src="/assets/logo.svg" alt="" width="40" height="40">Gifty</button>
+<button class="brand" data-tab="all"><img src="/assets/logo.svg?v=5.3.0" alt="" width="40" height="40">Gifty</button>
 <nav id="nav" aria-label="Bo‘limlar"></nav>
 <button class="mode" id="mode" data-action="info">Gifty</button>
 </div></header>
 <main class="wrap">
 <section class="top">
-<div><h1 id="title">Sovg‘alar ijarasi</h1><p id="sub">TON’dagi sovg‘alarni Telegram profilingizda ko‘rsating.</p></div>
+<div><div class="season-line"><span class="season-glyph" aria-hidden="true"></span><span id="seasonLabel">Gifty</span></div><h1 id="title">Sovg‘alar ijarasi</h1><p id="sub">TON’dagi sovg‘alarni Telegram profilingizda ko‘rsating.</p></div>
 <button id="promo" data-action="discount"><span data-icon="sale"></span>25% gacha chegirma</button>
 </section>
 <div id="scope" hidden><div class="modes"><button data-action="scope" data-id="chain" id="chainMode">TON katalogi</button><button data-action="scope" data-id="rent" id="rentMode">Ijara takliflari</button></div><span id="totals" role="status"></span></div>
@@ -36,7 +39,12 @@
 </div>
 <div id="activeFilters" hidden></div>
 <div id="notice" hidden></div>
-<section id="grid" aria-live="polite"><div class="empty">Yuklanmoqda…</div></section>
+<section class="loading" id="loading" role="status" aria-live="polite">
+<div class="loading-media" aria-hidden="true"><video id="loadingVideo" muted playsinline loop preload="none" poster="/assets/loading.webp?v=5.3.0" tabindex="-1"></video></div>
+<div class="loading-copy"><small>GIFTY</small><strong id="loadingLabel">Katalog tayyorlanmoqda…</strong><p>Bir oz kuting, ma’lumotlar yuklanmoqda.</p></div>
+</section>
+<noscript><p class="empty">Gifty ishlashi uchun JavaScript kerak.</p></noscript>
+<section id="grid" aria-live="polite" aria-busy="true"></section>
 <div class="center"><button class="soft" id="more" hidden>Yana ko‘rsatish</button></div>
 <div class="pager" id="pages" hidden><button data-action="prev" class="soft">Oldingi</button><label><input id="pageNumber" aria-label="Sahifa" type="number" min="1" inputmode="numeric"><span id="pageMax"></span></label><button data-action="next" class="soft">Keyingi</button></div>
 <section class="guide" id="guide"><h2>Ijara qanday ishlaydi?</h2><div class="steps">

@@ -20,11 +20,11 @@ async function until(test){for(let i=0;i<150;i++){if(test())return;await sleep(2
 async function open(search=''){
  const html=await (await local('/'+search)).text();
  const nodes={},inputs=[],calls=[],storage=new Map(),requestIds=new Set();
- let invoiceCount=0,offline=false;
+ let invoiceCount=0,offline=false,gate=null;
  function element(selector){
   if(!nodes[selector])nodes[selector]={
    value:'',innerHTML:'',textContent:'',dataset:{},hidden:false,open:false,disabled:false,
-   setAttribute(k,v){this[k]=v},classList:{toggle(){}},reportValidity(){return true},
+   setAttribute(k,v){this[k]=v},classList:{toggle(){},add(){},remove(){}},reportValidity(){return true},
    showModal(){this.open=true},close(){this.open=false},addEventListener(){},querySelector:element,
    querySelectorAll(s){return s==='input'?inputs:[]},insertAdjacentHTML(_,t){this.innerHTML+=t}
   };
@@ -46,16 +46,17 @@ async function open(search=''){
     if(opts.method==='POST'){
       const nonce=h['X-Request-ID'];assert.ok(nonce&&!requestIds.has(nonce));requestIds.add(nonce);
     }
-    calls.push(path);if(offline&&path.startsWith('/v1/gifts'))throw Error('Mock offline');return local(path,opts)},
-  window:{scrollTo(){},Telegram:{WebApp:{initData:html.match(/initData:"([^"]+)"/)[1],ready(){},expand(){},
+    calls.push(path);if(gate&&path.startsWith('/v1/ton/nfts?')){const wait=gate;gate=null;await wait}if(offline&&path.startsWith('/v1/gifts'))throw Error('Mock offline');return local(path,opts)},
+  window:{scrollTo(){},clearTimeout,setTimeout:(fn,ms)=>setTimeout(fn,ms).unref(),Telegram:{WebApp:{initData:html.match(/initData:"([^"]+)"/)[1],ready(){},expand(){},
       isVersionAtLeast:()=>!search.includes('legacy'),openInvoice(link,cb){assert.match(link,/^https:\/\/t\.me\/\$sandbox$/);invoiceCount++;cb('cancelled')}}}}
  });
+ context.window.document=context.document;
  const run=s=>vm.runInContext(s,context);
  const scripts=[...html.matchAll(/<script defer src="(\/assets\/[^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(scripts,['/assets/admin.js','/assets/app.js']);
+ assert.deepEqual(scripts,['/assets/experience.js?v=5.3.0','/assets/admin.js?v=5.3.0','/assets/app.js?v=5.3.0']);
  for(const path of scripts)await run(await (await local(path)).text());
  assert.ok(run('cfg.mode'),element('#grid').innerHTML);
- return {run,el:element,inputs,calls,storage,invoiceCount:()=>invoiceCount,offline:v=>{offline=v}}
+ return {run,el:element,inputs,calls,storage,invoiceCount:()=>invoiceCount,offline:v=>{offline=v},holdNextCatalogue:()=>{let release;gate=new Promise(r=>release=r);return release}}
 }
 const action=(p,k,id='')=>p.run('action('+JSON.stringify(k)+','+JSON.stringify(id)+')');
 async function main(){
@@ -82,6 +83,16 @@ async function main(){
  assert.doesNotMatch(user.el('#body').innerHTML,/data-action="reserve"/);
  assert.throws(()=>user.run('detail()'),/tasdiqlanmadi/);
  pass('TON detail and offer check, customer denied admin mode');
+ const listCalls=()=>user.calls.filter(p=>p.startsWith('/v1/ton/nfts?')).length;
+ const prior=listCalls();await user.run("openTab('fav')");await user.run("openTab('all')");
+ assert.equal(listCalls(),prior);
+ await action(user,'refresh');assert.equal(listCalls(),prior+1);
+ const release=user.holdNextCatalogue();user.el('#search').value='nonexistent';
+ const stale=user.run("openTab('all')");await until(()=>listCalls()===prior+2);
+ user.el('#search').value='';await user.run("openTab('all')");release();await stale;
+ assert.equal(user.run('items.length'),24);assert.equal(user.el('#loading').hidden,true);
+ pass('Real Mini App public catalogue cache hit, manual refresh bypass and stale response ignored');
+
  user.offline(true);
  await assert.rejects(action(user,'scope','rent'),/offline/);
  assert.match(user.el('#grid').innerHTML,/yuklanmadi/);
@@ -97,6 +108,11 @@ async function main(){
  await action(user,'day','2');assert.equal(user.el('[data-action=reserve]').disabled,false);
  assert.doesNotMatch(user.el('#body').innerHTML,/Payme|Click/);
  pass('Offer load failure, retry, six discount boundaries and invalid days');
+ const offers=()=>user.calls.filter(p=>p.startsWith('/v1/gifts')).length;
+ const oldOffers=offers();await user.run("openTab('all')");await user.run("openTab('all')");
+ assert.equal(offers(),oldOffers+2);assert.equal(user.el('#loading').hidden,true);
+ pass('Rental listings fetched fresh on each navigation, never cached');
+
  await action(user,'reserve');
  assert.equal(user.invoiceCount(),0);assert.match(user.el('#toast').textContent,/\/orders/);
  assert.equal(user.run('orders[0].status'),'reserved');

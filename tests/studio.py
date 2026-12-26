@@ -80,7 +80,7 @@ def page(admin: bool = False, legacy: bool = False):
     <button style="color:white" onclick="location.href='/sandbox'">Bot simulyatori ↗</button></div>"""
     return HTMLResponse(
         html.replace(
-            '<script src="https://telegram.org/js/telegram-web-app.js?62"></script>',
+            '<script defer src="https://telegram.org/js/telegram-web-app.js?62"></script>',
             stub,
         ).replace(
             "<body>", "<body>" + header.replace("ROLE", "Admin" if admin else "Mijoz")
