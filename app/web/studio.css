@@ -1,0 +1,24 @@
+#grid:has(.studio){display:block}
+.studio{max-width:920px;margin:auto;overflow-wrap:anywhere}
+.studio .console,.studio .pane{background:var(--glass);border:1px solid #fffd;box-shadow:var(--shine);border-radius:28px;padding:24px;backdrop-filter:blur(18px)}
+.studio .console{background:linear-gradient(114deg,#192e62,#3a52b5 72%,#615ad4);color:white}
+.console b{font-size:1.3rem;letter-spacing:-.04em}.console small{color:#edf2ff;font-size:.87rem}
+.badge{font-size:.86rem;padding:6px 12px;border-radius:22px;color:#ffe4bc;background:#ffe1b218}.badge.go{background:#52ffcb1c;color:#bbffe8}
+.studio .counts,.studio .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.studio .counts>div{display:grid;gap:6px;background:#ffffff13;border:1px solid #ffffff29;border-radius:19px;padding:15px}
+.studio strong{font-size:1.9rem;line-height:1.1}.studio .cols{grid-template-columns:1fr 1fr}
+.studio .areas{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.studio .soft,.studio .primary{border-radius:24px;padding:11px 18px;font-size:.93rem}
+.studio .console .soft{background:#ffffff20;color:white}
+.studio label{display:grid;font-weight:700;font-size:.95rem;gap:7px;margin-top:14px}
+.studio input:not([type=checkbox]),.studio select{position:static;opacity:1;appearance:auto;border:1px solid white;border-radius:15px;padding:12px;color:var(--ink);background:#ffffffac;font:inherit;width:100%;min-width:0}
+.studio .switch{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#ffffff80;border-radius:18px;cursor:pointer}
+.studio .switch input{appearance:auto;width:24px;height:24px;accent-color:var(--accent);flex:none}
+.studio .switch small{display:block;font-size:.9rem;color:var(--muted);font-weight:500;margin-top:4px}
+.studio p,.change{margin:12px 0;line-height:1.5;overflow-wrap:anywhere}
+.studio summary{cursor:pointer;padding:15px 0;font-weight:700;border-bottom:1px solid white}
+.studio .order{margin-bottom:14px}
+#bubble{background:#f5fbff;border-radius:17px 17px 17px 4px;margin-top:16px;padding:15px}
+#listingEditor .pane{margin-top:12px;box-shadow:none;background:none;padding:0;border:0}
+#notice{overflow-wrap:anywhere}
+@media(max-width:640px){.studio .console,.studio .pane{padding:15px;border-radius:21px}.studio .counts{grid-template-columns:1fr 1fr;gap:7px;margin:16px 0}.studio .cols{grid-template-columns:1fr;gap:0;margin:4px 0}.studio .areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.studio .areas button{font-size:.86rem;padding:10px 3px;white-space:normal}.console b{font-size:1.08rem}.console .row{gap:6px;flex-wrap:wrap}.studio .badge{font-size:.8rem}.studio .counts>div{padding:11px}.studio .counts small{font-size:.8rem}}

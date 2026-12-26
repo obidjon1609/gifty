@@ -1,0 +1,163 @@
+Gifty 5.2 · Python 3.12.16 · Node 24.24.0 · ASGI TestClient, HTTP mocks, local SQLite
+Gifty 5.1 source zip SHA-256 e3651d8adda1f25e3edbf1d912439fc1ed1e0071dc0003a636ae3581897be77b
+Offline contract check · python -m docs.check_marketapp /path/to/public-marketapp-openapi.json
+PASS Marketapp public OpenAPI 1.0.0 subset, 20 routes and 25 schemas. SHA-256 a2780b063f4a267cd95c544e3c39a683bd0d9b7f081e19c4a3806baaa373d4f8
+ruff check app tests docs && ruff format --check app tests docs
+All checks passed!
+51 files already formatted
+JavaScript syntax OK · app.js, admin.js, ui.cjs
+
+python -m unittest discover -s tests -v
+test_admin_button_toggles_are_confirmed_and_owner_bound (test_audit.Audit.test_admin_button_toggles_are_confirmed_and_owner_bound) ... ok
+test_admin_routes_reject_customer_and_unsigned (test_audit.Audit.test_admin_routes_reject_customer_and_unsigned) ... ok
+test_bot_admin_each_setting_preview_confirm_and_replay (test_audit.Audit.test_bot_admin_each_setting_preview_confirm_and_replay) ... ok
+test_bot_and_api_discount_boundaries (test_audit.Audit.test_bot_and_api_discount_boundaries) ... ok
+test_bot_cancel_and_group_and_expired_buttons (test_audit.Audit.test_bot_cancel_and_group_and_expired_buttons) ... ok
+test_bot_payment_to_display_and_duplicate_callback (test_audit.Audit.test_bot_payment_to_display_and_duplicate_callback) ... ok
+test_bot_rich_legacy_and_no_duplicate_on_uncertainty (test_audit.Audit.test_bot_rich_legacy_and_no_duplicate_on_uncertainty) ... ok
+test_chain_not_bookable_without_matching_listing (test_audit.Audit.test_chain_not_bookable_without_matching_listing) ... ok
+test_changed_offer_missing_duplicate_malformed_or_timeout (test_audit.Audit.test_changed_offer_missing_duplicate_malformed_or_timeout) ... ok
+test_control_access_and_history_each_field (test_audit.Audit.test_control_access_and_history_each_field) ... ok
+test_custom_prices_hide_show_reset_and_cap (test_audit.Audit.test_custom_prices_hide_show_reset_and_cap) ... ok
+test_disconnect_asks_owner_and_checks_response (test_audit.Audit.test_disconnect_asks_owner_and_checks_response) ... ok
+test_emoji_denied_rich_still_available_and_alert_legacy (test_audit.Audit.test_emoji_denied_rich_still_available_and_alert_legacy) ... ok
+test_invalid_settings_cannot_widen_access (test_audit.Audit.test_invalid_settings_cannot_widen_access) ... ok
+test_invoice_failure_and_untrusted_link_cancel (test_audit.Audit.test_invoice_failure_and_untrusted_link_cancel) ... ok
+test_match_profile_and_unsafe_links (test_audit.Audit.test_match_profile_and_unsafe_links) ... ok
+test_partial_scan_is_not_a_listing (test_audit.Audit.test_partial_scan_is_not_a_listing) ... ok
+test_pause_before_payment_and_honour_paid_price (test_audit.Audit.test_pause_before_payment_and_honour_paid_price) ... ok
+test_pause_cannot_be_reset_by_partial_patch (test_audit.Audit.test_pause_cannot_be_reset_by_partial_patch) ... ok
+test_prepare_once_and_no_refund_while_preparing (test_audit.Audit.test_prepare_once_and_no_refund_while_preparing) ... ok
+test_reconfirm_paid_offer_before_operator_and_review (test_audit.Audit.test_reconfirm_paid_offer_before_operator_and_review) ... ok
+test_unknown_sale_conditions_and_numeric_fields (test_audit.Audit.test_unknown_sale_conditions_and_numeric_fields) ... ok
+test_wrong_display_slug_requires_review (test_audit.Audit.test_wrong_display_slug_requires_review) ... ok
+test_click_pause (test_audit.Website.test_click_pause) ... ok
+test_payme_pause (test_audit.Website.test_payme_pause) ... ok
+test_web_and_demo_no_admin_even_with_admin_id (test_audit.Website.test_web_and_demo_no_admin_even_with_admin_id) ... ok
+test_admin_sessions_revision_and_replay (test_auth51.Security.test_admin_sessions_revision_and_replay) ... ok
+test_anonymous_customer_routes_no_identity_or_side_effects (test_auth51.Security.test_anonymous_customer_routes_no_identity_or_side_effects) ... ok
+test_auth_date_boundaries_and_telegram_signature_field (test_auth51.Security.test_auth_date_boundaries_and_telegram_signature_field) ... ok
+test_display_owner_consent_foreign_profile_and_replay (test_auth51.Security.test_display_owner_consent_foreign_profile_and_replay) ... ok
+test_every_operator_route_is_closed_by_default (test_auth51.Security.test_every_operator_route_is_closed_by_default) ... ok
+test_forged_init_data_and_malformed_signed_claims (test_auth51.Security.test_forged_init_data_and_malformed_signed_claims) ... ok
+test_host_transport_origin_mixed_channels_and_no_leaks (test_auth51.Security.test_host_transport_origin_mixed_channels_and_no_leaks) ... ok
+test_launch_replay_concurrent_reordered_and_persistent (test_auth51.Security.test_launch_replay_concurrent_reordered_and_persistent) ... ok
+test_no_production_bypass_or_remote_demo (test_auth51.Security.test_no_production_bypass_or_remote_demo) ... ok
+test_replayed_write_separate_from_order_idempotency (test_auth51.Security.test_replayed_write_separate_from_order_idempotency) ... ok
+test_session_expiry_revocation_role_rotation_and_no_plaintext (test_auth51.Security.test_session_expiry_revocation_role_rotation_and_no_plaintext) ... ok
+test_two_customers_orders_and_swapped_cancel_ids (test_auth51.Security.test_two_customers_orders_and_swapped_cancel_ids) ... ok
+test_webhook_admin_callback_bound_to_actual_operator (test_auth51.Security.test_webhook_admin_callback_bound_to_actual_operator) ... ok
+test_webhook_atomic_duplicate_tamper_and_restart (test_auth51.Security.test_webhook_atomic_duplicate_tamper_and_restart) ... ok
+test_webhook_interrupted_success_receipt_idempotent_recovery (test_auth51.Security.test_webhook_interrupted_success_receipt_idempotent_recovery) ... ok
+test_webhook_interruption_no_late_precheckout_or_command_replay (test_auth51.Security.test_webhook_interruption_no_late_precheckout_or_command_replay) ... ok
+test_webhook_opt_in_header_and_transport_exclusion (test_auth51.Security.test_webhook_opt_in_header_and_transport_exclusion) ... ok
+test_webhook_payload_checks_and_private_chat_binding (test_auth51.Security.test_webhook_payload_checks_and_private_chat_binding) ... ok
+test_webhook_stars_receipt_and_refund_are_owner_scoped (test_auth51.Security.test_webhook_stars_receipt_and_refund_are_owner_scoped) ... ok
+test_bot_read_only_no_private_number_or_booking (test_categories52.Categories.test_bot_read_only_no_private_number_or_booking) ... ok
+test_category_tamper_cannot_activate_display_or_sign (test_categories52.Categories.test_category_tamper_cannot_activate_display_or_sign) ... ok
+test_documented_contract_and_owner_side_units (test_categories52.Categories.test_documented_contract_and_owner_side_units) ... ok
+test_early_sale_opt_in_policy_and_unsupported_number_flag (test_categories52.Categories.test_early_sale_opt_in_policy_and_unsupported_number_flag) ... ok
+test_expired_gift_no_display_no_auto_refund (test_categories52.Categories.test_expired_gift_no_display_no_auto_refund) ... ok
+test_fragment_requires_wallet_proof_and_is_separate_from_telegram_display (test_categories52.Categories.test_fragment_requires_wallet_proof_and_is_separate_from_telegram_display) ... ok
+test_invalid_page_rollback_stale_feed_and_changed_price (test_categories52.Categories.test_invalid_page_rollback_stale_feed_and_changed_price) ... ok
+test_listing_rejected_number_sale_discounts_duplicates_and_boundaries (test_categories52.Categories.test_listing_rejected_number_sale_discounts_duplicates_and_boundaries) ... ok
+test_number_reminder_extension_expiry_no_sale_or_auto_refund (test_categories52.Categories.test_number_reminder_extension_expiry_no_sale_or_auto_refund) ... ok
+test_old_admin_maximum_clamped_and_new_invalid_duration_rejected (test_categories52.Categories.test_old_admin_maximum_clamped_and_new_invalid_duration_rejected) ... ok
+test_owner_listing_units_strict_shapes_and_two_operations (test_categories52.Categories.test_owner_listing_units_strict_shapes_and_two_operations) ... ok
+test_paid_gift_cancelled_before_prepare_exactly_one_customer_refund (test_categories52.Categories.test_paid_gift_cancelled_before_prepare_exactly_one_customer_refund) ... ok
+test_preview_isolated_from_gift_cache_no_code_or_purchase_route (test_categories52.Categories.test_preview_isolated_from_gift_cache_no_code_or_purchase_route) ... ok
+test_recheck_stale_price_owner_expiry_and_foreign_user (test_categories52.Categories.test_recheck_stale_price_owner_expiry_and_foreign_user) ... ok
+test_separate_event_replay_restart_empty_retention_and_sale (test_categories52.Categories.test_separate_event_replay_restart_empty_retention_and_sale) ... ok
+test_supported_filters_types_and_duration_boundaries (test_categories52.Categories.test_supported_filters_types_and_duration_boundaries) ... ok
+test_three_category_pagination_opaque_cursor_uid_filters_and_limits (test_categories52.Categories.test_three_category_pagination_opaque_cursor_uid_filters_and_limits) ... ok
+test_v51_feed_upgrade_preserves_gift_checkpoint (test_categories52.Categories.test_v51_feed_upgrade_preserves_gift_checkpoint) ... ok
+test_bot_launch_and_support (test_gifty.Suite.test_bot_launch_and_support) ... ok
+test_catalog_quotes_rules (test_gifty.Suite.test_catalog_quotes_rules) ... ok
+test_concurrent_reservations (test_gifty.Suite.test_concurrent_reservations) ... ok
+test_confirmation_and_isolation (test_gifty.Suite.test_confirmation_and_isolation) ... ok
+test_end_to_end_account_binding (test_gifty.Suite.test_end_to_end_account_binding) ... ok
+test_expired_reservation (test_gifty.Suite.test_expired_reservation) ... ok
+test_live_user_proof_and_expiry (test_gifty.Suite.test_live_user_proof_and_expiry) ... ok
+test_local_app (test_gifty.Suite.test_local_app) ... ok
+test_no_environment_mix (test_gifty.Suite.test_no_environment_mix) ... ok
+test_pilot_blocks_unapproved_user (test_gifty.Suite.test_pilot_blocks_unapproved_user) ... ok
+test_provider_throttle_respected (test_gifty.Suite.test_provider_throttle_respected) ... ok
+test_refund_once (test_gifty.Suite.test_refund_once) ... ok
+test_reject_unbounded_operator_amount (test_gifty.Suite.test_reject_unbounded_operator_amount) ... ok
+test_sales_off (test_gifty.Suite.test_sales_off) ... ok
+test_same_request_one_invoice (test_gifty.Suite.test_same_request_one_invoice) ... ok
+test_signed_is_not_active_or_refundable (test_gifty.Suite.test_signed_is_not_active_or_refundable) ... ok
+test_untrusted_oauth_url_not_forwarded (test_gifty.Suite.test_untrusted_oauth_url_not_forwarded) ... ok
+test_wrong_provider_duration_not_active (test_gifty.Suite.test_wrong_provider_duration_not_active) ... ok
+test_contract_summary_and_pagination_recheck (test_market5.Tests.test_contract_summary_and_pagination_recheck) ... ok
+test_cursor_100_preserved_sort_filter_and_last_page (test_market5.Tests.test_cursor_100_preserved_sort_filter_and_last_page) ... ok
+test_cursor_loop_explicit_error (test_market5.Tests.test_cursor_loop_explicit_error) ... ok
+test_cursor_rejected_then_fresh_snapshot (test_market5.Tests.test_cursor_rejected_then_fresh_snapshot) ... ok
+test_early_sale_gram_and_stars_reconciled_separately (test_market5.Tests.test_early_sale_gram_and_stars_reconciled_separately) ... ok
+test_events_block_stale_offer_at_checkout (test_market5.Tests.test_events_block_stale_offer_at_checkout) ... ok
+test_feed_interruption_atomic_page_and_rebase (test_market5.Tests.test_feed_interruption_atomic_page_and_rebase) ... ok
+test_ledger_rejects_late_activation_and_wrong_renter (test_market5.Tests.test_ledger_rejects_late_activation_and_wrong_renter) ... ok
+test_no_activation_without_operator_trace_and_exact_delivery (test_market5.Tests.test_no_activation_without_operator_trace_and_exact_delivery) ... ok
+test_precheckout_replay_rechecks_without_extending_deadline (test_market5.Tests.test_precheckout_replay_rechecks_without_extending_deadline) ... ok
+test_precheckout_stall_does_not_approve_later (test_market5.Tests.test_precheckout_stall_does_not_approve_later) ... Mock pre-checkout stall rejected in 3.505 s
+ok
+test_price_and_sale_terms_rechecked_at_checkout (test_market5.Tests.test_price_and_sale_terms_rechecked_at_checkout) ... ok
+test_proof_arriving_during_refund_stops_outgoing_refund (test_market5.Tests.test_proof_arriving_during_refund_stops_outgoing_refund) ... ok
+test_service_only_after_receipt_duplicate_and_extra_refund (test_market5.Tests.test_service_only_after_receipt_duplicate_and_extra_refund) ... Mock pre-checkout accepted in 0.002 s
+ok
+test_signing_window_expiry_and_no_blind_resubmit (test_market5.Tests.test_signing_window_expiry_and_no_blind_resubmit) ... ok
+test_snapshot_replay_in_order_empty_and_restart (test_market5.Tests.test_snapshot_replay_in_order_empty_and_restart) ... ok
+test_telegram_channel_quote_invoice_and_denied_methods (test_market5.Tests.test_telegram_channel_quote_invoice_and_denied_methods) ... ok
+test_test_server_prefix_without_network (test_market5.Tests.test_test_server_prefix_without_network) ... ok
+test_unknown_refund_not_retried_receipt_resolves (test_market5.Tests.test_unknown_refund_not_retried_receipt_resolves) ... ok
+test_cooldowns_and_400_stops_polling (test_profiles5.Profiles.test_cooldowns_and_400_stops_polling) ... ok
+test_display_retry_limit_and_duplicate_consent (test_profiles5.Profiles.test_display_retry_limit_and_duplicate_consent) ... ok
+test_expired_session_requires_fresh_login (test_profiles5.Profiles.test_expired_session_requires_fresh_login) ... ok
+test_no_consent_no_connection_or_display_and_no_other_customer (test_profiles5.Profiles.test_no_consent_no_connection_or_display_and_no_other_customer) ... ok
+test_repeated_link_and_five_unconfirmed_per_token (test_profiles5.Profiles.test_repeated_link_and_five_unconfirmed_per_token) ... ok
+test_retry_after_global_and_customer_limited (test_profiles5.Profiles.test_retry_after_global_and_customer_limited) ... ok
+test_unused_link_timeout_and_single_refresh (test_profiles5.Profiles.test_unused_link_timeout_and_single_refresh) ... ok
+test_wait_consumed_refresh_confirmed_and_status_interval (test_profiles5.Profiles.test_wait_consumed_refresh_confirmed_and_status_interval) ... ok
+test_last_page_filters_and_search (test_ton.CatalogTests.test_last_page_filters_and_search) ... ok
+test_no_synthetic_offer (test_ton.CatalogTests.test_no_synthetic_offer) ... ok
+test_real_offer_needs_exact_address (test_ton.CatalogTests.test_real_offer_needs_exact_address) ... ok
+test_snapshot_unique_and_complete (test_ton.CatalogTests.test_snapshot_unique_and_complete) ... ok
+test_429_is_forwarded (test_ton.TonTests.test_429_is_forwarded) ... ok
+test_metadata_scope (test_ton.TonTests.test_metadata_scope) ... ok
+test_pages (test_ton.TonTests.test_pages) ... ok
+test_resume_dedup_and_archive (test_ton.TonTests.test_resume_dedup_and_archive) ... ok
+test_click_cancel (test_v2.V2.test_click_cancel) ... ok
+test_click_prepare_complete (test_v2.V2.test_click_prepare_complete) ... ok
+test_discounts_and_rounding (test_v2.V2.test_discounts_and_rounding) ... ok
+test_expiry (test_v2.V2.test_expiry) ... ok
+test_filters (test_v2.V2.test_filters) ... ok
+test_origin_and_channels (test_v2.V2.test_origin_and_channels) ... ok
+test_payme_all_six_methods (test_v2.V2.test_payme_all_six_methods) ... ok
+test_payme_through_rental_and_display (test_v2.V2.test_payme_through_rental_and_display) ... ok
+test_provider_fields_and_missing_traits (test_v2.V2.test_provider_fields_and_missing_traits) ... ok
+test_tariff_and_separate_service_fee (test_v2.V2.test_tariff_and_separate_service_fee) ... ok
+test_web_login_admin_account_is_never_mini_app_admin (test_v2.V2.test_web_login_admin_account_is_never_mini_app_admin) ... ok
+
+----------------------------------------------------------------------
+Ran 127 tests in 55.273s
+
+OK
+
+node tests/ui.cjs
+PASS 1 One initData exchange per launch, separate memory-only sessions and unique write IDs
+PASS 2 TON detail and offer check, customer denied admin mode
+PASS 3 Offer load failure, retry, six discount boundaries and invalid days
+PASS 4 Legacy Telegram invoice fallback and cancel
+PASS 5 Telegram rejects merchant redirects and non-Telegram invoice URLs
+PASS 6 Wrong network and wallet blocked, one mock signature, no activation on wallet callback
+PASS 7 Mock invoice, pre-checkout, operator, active rental, account check and explicit consent
+PASS 8 Admin queue filters, rates, fees, day cap and unchanged old bill
+PASS 9 Admin text editor, user banner and escaping
+PASS 10 Offer override and visibility in customer view
+PASS 11 Maintenance, pause, rich toggle and audit log
+PASS 12 Concurrent admins receive a revision conflict
+PASS 13 Masked number and username read-only listings, live-offer mock recheck, no purchase
+Mock DOM checks: 13 passed
+
+Starlette TestClient httpx integration deprecation warning. Dependencies unchanged.
+No live Telegram, wallet, payment, transfer, activation or deployment.

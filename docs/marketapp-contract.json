@@ -1,0 +1,608 @@
+{
+  "source": "https://api.marketapp.org/docs/openapi.json",
+  "version": "1.0.0",
+  "sha256": "a2780b063f4a267cd95c544e3c39a683bd0d9b7f081e19c4a3806baaa373d4f8",
+  "routes": {
+    "/v1/rent/gifts/": {
+      "method": "GET",
+      "parameters": {
+        "cursor": {},
+        "collection_address": {},
+        "sort_by": {
+          "default": "recently_touch"
+        },
+        "model": {},
+        "symbol": {},
+        "backdrop": {},
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "default": 10
+        },
+        "include_sellable": {
+          "default": false
+        }
+      },
+      "request": null,
+      "response": "AvailableForRentResponse"
+    },
+    "/v1/rent/my-rented/": {
+      "method": "GET",
+      "parameters": {
+        "cursor": {},
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "default": 10
+        }
+      },
+      "request": null,
+      "response": "RentedNFTsResponse"
+    },
+    "/v1/rent/events/": {
+      "method": "GET",
+      "parameters": {
+        "cursor": {},
+        "category": {},
+        "type": {
+          "default": []
+        },
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "default": 10
+        }
+      },
+      "request": null,
+      "response": "RentEventsResponse"
+    },
+    "/v1/rent/{nft_address}/pay/": {
+      "method": "POST",
+      "parameters": {
+        "nft_address": {}
+      },
+      "request": "PayRentNFTBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/tg/connect/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "TelegramCustomerBody",
+      "response": "TelegramConnectResponse"
+    },
+    "/v1/rent/tg/status/": {
+      "method": "GET",
+      "parameters": {
+        "customer_id": {
+          "default": ""
+        }
+      },
+      "request": null,
+      "response": "TelegramConnectResponse"
+    },
+    "/v1/rent/tg/disconnect/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "TelegramCustomerBody",
+      "response": "TelegramDisconnectResponse"
+    },
+    "/v1/rent/tg/{nft_address}/display/": {
+      "method": "POST",
+      "parameters": {
+        "nft_address": {}
+      },
+      "request": "DisplayGiftBody",
+      "response": "DisplayGiftResponse"
+    },
+    "/v1/rent/gifts/rent-out/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "RentOutNFTBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/gifts/update-settings/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "RentOutNFTBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/usernames/": {
+      "method": "GET",
+      "parameters": {
+        "cursor": {},
+        "sort_by": {
+          "default": "recently_touch"
+        },
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "default": 10
+        },
+        "include_sellable": {
+          "default": false
+        }
+      },
+      "request": null,
+      "response": "AvailableForRentResponse"
+    },
+    "/v1/rent/usernames/rent-out/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "RentOutNFTBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/usernames/update-settings/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "RentOutNFTBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/numbers/": {
+      "method": "GET",
+      "parameters": {
+        "cursor": {},
+        "sort_by": {
+          "default": "recently_touch"
+        },
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "default": 10
+        }
+      },
+      "request": null,
+      "response": "AvailableForRentResponse"
+    },
+    "/v1/rent/numbers/rent-out/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "RentOutNumberNFTBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/numbers/update-settings/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "RentOutNumberNFTBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/cancel/": {
+      "method": "POST",
+      "parameters": {},
+      "request": "CancelRentBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/{category}/history/": {
+      "method": "GET",
+      "parameters": {
+        "category": {},
+        "cursor": {},
+        "collection_address": {},
+        "order_by": {
+          "default": "new_to_old"
+        },
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "default": 10
+        }
+      },
+      "request": null,
+      "response": "RentHistoryResponse"
+    },
+    "/v1/rent/{nft_address}/extend/": {
+      "method": "POST",
+      "parameters": {
+        "nft_address": {}
+      },
+      "request": "ExtendRentNFTBody",
+      "response": "SendTxSchema"
+    },
+    "/v1/rent/{nft_address}/tonconnect/": {
+      "method": "POST",
+      "parameters": {
+        "nft_address": {}
+      },
+      "request": "TonConnectBody",
+      "response": null
+    }
+  },
+  "schemas": {
+    "RentEventItem": {
+      "required": [
+        "address",
+        "name",
+        "collection_address",
+        "ts",
+        "type",
+        "type_data"
+      ],
+      "fields": [
+        "address",
+        "name",
+        "collection_address",
+        "ts",
+        "type",
+        "type_data"
+      ],
+      "enum": []
+    },
+    "RentEventsResponse": {
+      "required": [
+        "cursor",
+        "items"
+      ],
+      "fields": [
+        "cursor",
+        "items"
+      ],
+      "enum": []
+    },
+    "RentEventTypeEnum": {
+      "required": [],
+      "fields": [],
+      "enum": [
+        "put_on_rent",
+        "rented",
+        "cancel"
+      ]
+    },
+    "RentListedData": {
+      "required": [
+        "real_owner",
+        "attributes",
+        "min_duration",
+        "max_duration",
+        "price_per_day",
+        "discount_per_day",
+        "listed_at"
+      ],
+      "fields": [
+        "real_owner",
+        "attributes",
+        "min_duration",
+        "max_duration",
+        "price_per_day",
+        "discount_per_day",
+        "listed_at",
+        "is_sellable_during_rent",
+        "agent_address"
+      ],
+      "enum": []
+    },
+    "RentCancelData": {
+      "required": [
+        "real_owner"
+      ],
+      "fields": [
+        "real_owner"
+      ],
+      "enum": []
+    },
+    "RentedData": {
+      "required": [
+        "price_per_day",
+        "min_duration",
+        "max_duration",
+        "discount_pd",
+        "end_time",
+        "duration",
+        "extend_duration",
+        "real_owner",
+        "is_extend"
+      ],
+      "fields": [
+        "price_per_day",
+        "min_duration",
+        "max_duration",
+        "discount_pd",
+        "end_time",
+        "duration",
+        "extend_duration",
+        "rented_by",
+        "real_owner",
+        "is_extend",
+        "is_sellable_during_rent",
+        "agent_address"
+      ],
+      "enum": []
+    },
+    "RentItem": {
+      "required": [
+        "nft_address",
+        "nft_name",
+        "owner",
+        "attributes",
+        "min_duration",
+        "max_duration",
+        "price_per_day",
+        "discount_per_day",
+        "listed_at"
+      ],
+      "fields": [
+        "nft_address",
+        "nft_name",
+        "owner",
+        "attributes",
+        "min_duration",
+        "max_duration",
+        "price_per_day",
+        "discount_per_day",
+        "listed_at",
+        "is_sellable_during_rent",
+        "agent_address"
+      ],
+      "enum": []
+    },
+    "RentedItem": {
+      "required": [
+        "nft_address",
+        "nft_name",
+        "duration",
+        "price_per_day",
+        "end_time",
+        "extend_duration"
+      ],
+      "fields": [
+        "nft_address",
+        "nft_name",
+        "duration",
+        "price_per_day",
+        "end_time",
+        "extend_duration",
+        "is_sellable_during_rent",
+        "agent_address"
+      ],
+      "enum": []
+    },
+    "TonTransactionSchema": {
+      "required": [
+        "validUntil",
+        "messages"
+      ],
+      "fields": [
+        "validUntil",
+        "messages"
+      ],
+      "enum": []
+    },
+    "TonTransactionMessageSchema": {
+      "required": [
+        "address",
+        "amount",
+        "payload"
+      ],
+      "fields": [
+        "address",
+        "amount",
+        "payload",
+        "stateInit"
+      ],
+      "enum": []
+    },
+    "TelegramConnectStatus": {
+      "required": [],
+      "fields": [],
+      "enum": [
+        "waiting",
+        "consumed",
+        "refresh",
+        "confirmed",
+        "ready"
+      ]
+    },
+    "TelegramAccount": {
+      "required": [],
+      "fields": [
+        "id",
+        "name",
+        "username"
+      ],
+      "enum": []
+    },
+    "TelegramCustomerBody": {
+      "required": [],
+      "fields": [
+        "customer_id"
+      ],
+      "enum": []
+    },
+    "TelegramConnectResponse": {
+      "required": [
+        "status"
+      ],
+      "fields": [
+        "status",
+        "link",
+        "telegram"
+      ],
+      "enum": []
+    },
+    "TelegramDisconnectResponse": {
+      "required": [],
+      "fields": [
+        "status"
+      ],
+      "enum": []
+    },
+    "DisplayGiftBody": {
+      "required": [],
+      "fields": [
+        "customer_id"
+      ],
+      "enum": []
+    },
+    "DisplayGiftResponse": {
+      "required": [
+        "slug",
+        "displayed",
+        "message"
+      ],
+      "fields": [
+        "status",
+        "slug",
+        "displayed",
+        "message"
+      ],
+      "enum": []
+    },
+    "PayRentNFTBody": {
+      "required": [
+        "duration",
+        "price_per_day"
+      ],
+      "fields": [
+        "duration",
+        "price_per_day",
+        "sale_during_rent"
+      ],
+      "enum": []
+    },
+    "RentOutNFTBody": {
+      "required": [
+        "items"
+      ],
+      "fields": [
+        "items"
+      ],
+      "enum": [],
+      "constraints": {
+        "items": {
+          "maxItems": 30
+        }
+      }
+    },
+    "RentOutNumberNFTBody": {
+      "required": [
+        "items"
+      ],
+      "fields": [
+        "items"
+      ],
+      "enum": [],
+      "constraints": {
+        "items": {
+          "maxItems": 30
+        }
+      }
+    },
+    "RentOutNFTItem": {
+      "required": [
+        "nft_address",
+        "is_auto_relist",
+        "min_duration",
+        "max_duration",
+        "price_per_day",
+        "discount_pd"
+      ],
+      "fields": [
+        "nft_address",
+        "is_auto_relist",
+        "min_duration",
+        "max_duration",
+        "price_per_day",
+        "discount_pd",
+        "sale_price",
+        "sale_during_rent",
+        "agent_address"
+      ],
+      "enum": [],
+      "constraints": {
+        "nft_address": {},
+        "is_auto_relist": {},
+        "min_duration": {
+          "maximum": 15552000.0,
+          "minimum": 86400.0
+        },
+        "max_duration": {
+          "maximum": 15552000.0,
+          "minimum": 86400.0
+        },
+        "price_per_day": {
+          "maximum": 1000000.0,
+          "minimum": 0.001
+        },
+        "discount_pd": {
+          "maximum": 50.0,
+          "minimum": 0.0
+        },
+        "sale_price": {
+          "maximum": 1000000000.0,
+          "minimum": 0.0,
+          "default": 0
+        },
+        "sale_during_rent": {
+          "default": false
+        },
+        "agent_address": {}
+      }
+    },
+    "RentOutNumberNFTItem": {
+      "required": [
+        "nft_address",
+        "min_duration",
+        "max_duration",
+        "price_per_day"
+      ],
+      "fields": [
+        "nft_address",
+        "min_duration",
+        "max_duration",
+        "price_per_day",
+        "agent_address"
+      ],
+      "enum": [],
+      "constraints": {
+        "nft_address": {},
+        "min_duration": {
+          "maximum": 15552000.0,
+          "minimum": 2937600.0
+        },
+        "max_duration": {
+          "maximum": 15552000.0,
+          "minimum": 2937600.0
+        },
+        "price_per_day": {
+          "maximum": 1000000.0,
+          "minimum": 1.0
+        },
+        "agent_address": {}
+      }
+    },
+    "TonConnectBody": {
+      "required": [
+        "tonconnect_url"
+      ],
+      "fields": [
+        "tonconnect_url"
+      ],
+      "enum": [],
+      "constraints": {
+        "tonconnect_url": {}
+      }
+    },
+    "RentCategory": {
+      "required": [],
+      "fields": [],
+      "enum": [
+        "gifts",
+        "usernames",
+        "numbers"
+      ],
+      "constraints": {}
+    },
+    "api__services__public__rent__service__SortBy": {
+      "required": [],
+      "fields": [],
+      "enum": [
+        "price_per_day",
+        "min_price",
+        "duration_asc",
+        "duration_desc",
+        "item_num_asc",
+        "item_num_desc",
+        "recently_touch"
+      ],
+      "constraints": {}
+    }
+  }
+}

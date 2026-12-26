@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fc">
+<title>Gifty · NFT ijarasi</title>
+<link rel="icon" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/glass.css">
+<script src="https://telegram.org/js/telegram-web-app.js?62"></script>
+<link rel="stylesheet" href="/assets/studio.css">
+<script defer src="/assets/admin.js"></script>
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<button class="brand" data-tab="all"><img src="/assets/logo.svg" alt="" width="40" height="40">Gifty</button>
+<nav id="nav" aria-label="Bo‘limlar"></nav>
+<button class="mode" id="mode" data-action="info">Gifty</button>
+</div></header>
+<main class="wrap">
+<section class="top">
+<div><h1 id="title">Sovg‘alar ijarasi</h1><p id="sub">TON’dagi sovg‘alarni Telegram profilingizda ko‘rsating.</p></div>
+<button id="promo" data-action="discount"><span data-icon="sale"></span>25% gacha chegirma</button>
+</section>
+<div id="scope" hidden><div class="modes"><button data-action="scope" data-id="chain" id="chainMode">TON katalogi</button><button data-action="scope" data-id="rent" id="rentMode">Ijara takliflari</button></div><span id="totals" role="status"></span></div>
+<div id="rentTypes" hidden aria-label="Ijara turi"></div>
+<div id="rentHint" hidden></div>
+<div class="toolbar" id="tools">
+
+<label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Sovg‘a yoki raqam…" aria-label="Sovg‘ani qidirish"></label>
+<div id="filters"></div><button id="moreFilters" data-action="filters" aria-label="Barcha filtrlar"><span data-icon="sort"></span><span id="filterCount">Filtrlar</span></button>
+<label class="sort"><span data-icon="bars"></span><span id="sortName">Saralash</span><select id="sort" aria-label="Saralash">
+<option value="new">Saralash</option><option value="asc">Arzondan</option><option value="desc">Qimmatdan</option><option value="min">Qisqa muddat</option></select></label>
+</div>
+<div id="activeFilters" hidden></div>
+<div id="notice" hidden></div>
+<section id="grid" aria-live="polite"><div class="empty">Yuklanmoqda…</div></section>
+<div class="center"><button class="soft" id="more" hidden>Yana ko‘rsatish</button></div>
+<div class="pager" id="pages" hidden><button data-action="prev" class="soft">Oldingi</button><label><input id="pageNumber" aria-label="Sahifa" type="number" min="1" inputmode="numeric"><span id="pageMax"></span></label><button data-action="next" class="soft">Keyingi</button></div>
+<section class="guide" id="guide"><h2>Ijara qanday ishlaydi?</h2><div class="steps">
+<div><i data-icon="box"></i><div><b>Sovg‘ani tanlang</b><p>O‘zingizga yoqqan NFT’ni toping.</p></div></div>
+<div><i data-icon="time"></i><div><b>Muddatni belgilang</b><p>Kunlar soni va jami narxni tekshiring.</p></div></div>
+<div><i data-icon="plane"></i><div><b>Profilga ulang</b><p>Ijara tasdiqlangach, sovg‘ani ko‘rsating.</p></div></div>
+</div></section>
+<footer><button data-action="info">Yordam va shartlar</button><span id="credit">Telegram Gifts · TON</span></footer>
+</main>
+<dialog id="sheet"><button class="close" aria-label="Yopish" data-action="close" data-icon="x"></button><div id="body"></div></dialog>
+<div id="toast" hidden role="status"></div>
+</body></html>

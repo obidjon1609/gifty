@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gifty • Bot sinovi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#dde8f5;color:#162344;font:15px/1.42 system-ui,sans-serif}
+main{max-width:560px;min-height:100vh;margin:auto;background:radial-gradient(ellipse at 95% 85%,#99e4da,transparent 70%),linear-gradient(35deg,#aaccec,#d4dcff)}
+header,footer{padding:14px 18px;background:#ffffffbf;backdrop-filter:blur(20px);position:sticky;z-index:2}header{top:0}footer{bottom:0}
+nav,form,.row,.brand{display:flex;gap:6px;align-items:center}nav{flex-wrap:wrap;margin-top:10px}
+.brand img{width:41px;margin-right:5px}.brand small{display:block;color:#567}label{margin-left:auto}button,input,select,a{font:inherit;cursor:pointer;border:none;border-radius:14px;padding:9px 11px;color:#224387;background:#e8f1ff;text-decoration:none}nav button,nav a,select{font-size:13px;padding:7px 10px}
+button:disabled{opacity:.6}button:hover{filter:brightness(.97)}#thread{min-height:56vh;padding:20px 12px}
+article{width:95%;margin:8px 0 16px}section,.own{border-radius:19px 19px 19px 5px;padding:13px 17px;background:#fffffff2;box-shadow:0 2px 7px #10263e0a;overflow-wrap:anywhere;white-space:pre-line}
+.own{margin-left:auto;background:#ddffe6;border-radius:16px 16px 5px 16px;width:fit-content;max-width:95%}section small{display:block;text-align:right;color:#657398;font-size:11px}
+h2{font-size:19px;line-height:1.25;margin:3px 0 13px;letter-spacing:-.5px}p{margin:7px 0}.row{margin-top:5px}.row button{flex:1;align-self:stretch;background:#214676aa;color:white;font-weight:600;font-size:14px;padding:11px 6px}.row button.primary,form button{background:#2075e8;color:#fff}.row button.success{background:#148269}.row button.danger{background:#bb4652}
+input{min-width:0;flex:1;background:white}#note{font-size:13px;margin:9px 0 1px;color:#50637a}
+</style>
+<main><header><div class="brand"><img src="/assets/logo.svg" alt=""><div><b>Gifty · Bot</b><small>Mahalliy simulyator</small></div><label><select id="role"><option>Mijoz</option><option>Admin</option></select></label></div>
+<nav><button data-cmd="/start">Menyu</button><button data-cmd="/rent">Ijara</button><button data-cmd="/orders">Buyurtmalar</button><button data-cmd="/admin">Admin</button><a id="mini" href="/">Mini App ↗</a></nav>
+<nav><button id="settle">2 kunlik bandni faollashtirish</button><label><input type="checkbox" id="legacy"> Oddiy xabar</label></nav>
+<p id="note">Sinov. Telegram, hamyon va to‘lov tizimlari ulanmagan.</p></header>
+<div id="thread"></div><footer><form><input id="input" placeholder="/days 2" maxlength="400" autocomplete="off"><button>Yuborish</button></form></footer></main>
+<script>
+const $=q=>document.querySelector(q), thread=$('#thread'),admin=()=>$('#role').selectedIndex===1;
+const el=(tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
+function note(s){$('#note').textContent=s}
+async function send(action,title){
+ if(title)thread.append(el('div',title,'own'));
+ const r=await fetch('/sandbox/bot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,admin:admin(),legacy:$('#legacy').checked})});
+ const {message:m,method}=await r.json(),card=el('article',''),bubble=el('section','');
+ // Only the server template's formatting tags are interpreted. User content stays text.
+ if(m.rich_message||m.parse_mode){
+   const t=document.createElement('template');t.innerHTML=m.rich_message?.html||m.text;
+   for(const node of t.content.childNodes)bubble.append(node.nodeType===1?el(['H2','P','B'].includes(node.tagName)?node.tagName:'span',node.textContent):document.createTextNode(node.textContent))
+ }else bubble.textContent=m.text||'Xabar yo‘q';
+ bubble.append(el('small',method+' · MOCK'));card.append(bubble);
+ for(const row of m.reply_markup?.inline_keyboard||[]){
+   const group=el('div','','row');
+   for(const b of row){
+    const btn=el('button',b.text,b.style);
+    btn.onclick=()=>{if(b.web_app)location.href=$('#mini').href;else if(b.callback_data)send(b.callback_data,b.text);else note('Tashqi havola sinovda ochilmaydi.')};
+    group.append(btn)
+   }
+   card.append(group)
+ }
+ thread.append(card);window.scrollTo(0,document.body.scrollHeight)
+}
+$('#role').onchange=()=>{thread.replaceChildren();$('#mini').href=admin()?'/?admin=1&panel=1':'/';send(admin()?'/admin':'/start')};
+$('#legacy').onchange=()=>send('/start');
+$('#settle').onclick=async()=>{const r=await fetch('/sandbox/settle',{method:'POST'});note((await r.json()).detail);if(r.ok)send('/orders')};
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>send(b.dataset.cmd,b.textContent));
+$('form').onsubmit=e=>{e.preventDefault();const t=$('#input').value.trim();if(t.startsWith('/'))send(t,t);else note('Buyruqni / bilan boshlang.');$('#input').value=''};
+send('/start');
+</script></html>

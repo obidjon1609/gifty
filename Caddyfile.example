@@ -1,0 +1,9 @@
+# O‘z domeningizni yozing. API shu serverdagi 127.0.0.1:8000 manzilida ishlaydi.
+gifts.example.org, shop.example.org {
+    request_body {
+        max_size 64KB
+    }
+    @private path /docs /docs/* /redoc /openapi.json
+    respond @private 404
+    reverse_proxy 127.0.0.1:8000
+}
