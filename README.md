@@ -56,12 +56,12 @@ Oddiy demo uchun tashqi xizmat sozlamalari berilmagan muhitda `MODE=demo APP_ENV
 
 ## Railway’da API’ni tekshirish
 
-1. Repo ildizidagi `Dockerfile` API’ni ishga tushiradi. Railway’da `Start Command` bo‘sh qolsin. Konteyner `PORT` ni o‘qiydi, u berilmasa `8000` ni ishlatadi. Domenning target porti shu portga mos bo‘lsin.
+1. Repo ildizidagi `Dockerfile` `app.serve` orqali API’ni, `MODE=live` bo‘lsa worker’ni va polling rejimida botni ishga tushiradi. Railway’da `Start Command` bo‘sh qolsin. Konteyner `PORT` ni o‘qiydi, u berilmasa `8000` ni ishlatadi. Domenning target porti shu portga mos bo‘lsin.
 2. `MODE=live`, `APP_ENV=production`, `ENABLE_SALES=no` va quyidagi jadvaldagi ishchi qiymatlarni kiriting. `APP_URL` uchun Mini App domenini, masalan `https://my-app.up.railway.app` ni ishlating. Alohida sayt bo‘lmasa `WEB_URL` bo‘sh qoladi. Yangi savdo yopiq bo‘lsa ham API haqiqiy xizmatlarga ulanishi mumkin.
 3. `Healthcheck Path` uchun `/health` ni tanlang. Ishga tushishda `GIFTY_CONFIG` chiqsa, shu satrda ko‘rsatilgan maydonlarni tekshiring. Qiymatlarni yoki tokenlarni chatga yubormang.
 4. `/health` ishlasa-yu, bosh sahifa 403 qaytarsa, `APP_URL` ni va ishonchli HTTPS proksi sozlamasini tekshiring. Uvicorn `FORWARDED_ALLOW_IPS` orqali qaysi proksilarga ishonishni belgilaydi. [Proksi va kirish talablari](docs/security.md).
 
-Bu konteynerda polling va worker avtomatik ishga tushmaydi. Bitta SQLite faylidan foydalanadigan jarayonlar uchun doimiy, yozish mumkin bo‘lgan umumiy disk zarur. [Railway portlari](https://docs.railway.com/deployments/healthchecks) · [Doimiy disk](https://docs.railway.com/volumes)
+Hamma jarayon bitta konteynerdagi bitta SQLite faylidan foydalanadi, shuning uchun replica soni 1 bo‘lsin. Buyurtmalar deploy’dan keyin saqlanishi uchun doimiy, yozish mumkin bo‘lgan disk zarur. [Railway portlari](https://docs.railway.com/deployments/healthchecks) · [Doimiy disk](https://docs.railway.com/volumes)
 
 ## Docker Compose orqali joylash
 
