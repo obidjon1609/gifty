@@ -63,6 +63,18 @@ Oddiy demo uchun tashqi xizmat sozlamalari berilmagan muhitda `MODE=demo APP_ENV
 
 Hamma jarayon bitta konteynerdagi bitta SQLite faylidan foydalanadi, shuning uchun replica soni 1 bo‘lsin. Buyurtmalar deploy’dan keyin saqlanishi uchun doimiy, yozish mumkin bo‘lgan disk zarur. [Railway portlari](https://docs.railway.com/deployments/healthchecks) · [Doimiy disk](https://docs.railway.com/volumes)
 
+### Telegram bot javob bermasa
+
+`/health` API holatini ko‘rsatadi. `BOT_TRANSPORT=polling` bo‘lsa, Deploy Logs ichidan `GIFTY_BOT` satrlarini qidiring. `getUpdates OK` Telegram yangilanishlarni olish so‘roviga javob berganini bildiradi. Botga shaxsiy chatda `/start` yuborib, javobni tekshiring.
+
+| Log | Tekshiruv |
+| --- | --- |
+| `401` yoki `404` | `BOT_TOKEN` maydoniga BotFather bergan tokenning o‘zini kiriting. Uni chatga yoki logga yozmang. |
+| `Webhook faol` | Bot hozir webhook’ga ulangan. Poller kutadi va manzilni o‘zgartirmaydi. [Qabul rejimini tekshiring](docs/security.md). |
+| `getUpdates` va `409` | Bitta token uchun bitta polling jarayoni qolsin. Boshqa server yoki mahalliy nusxani ham tekshiring. |
+| `429` yoki ulanish xatosi | Bot Telegram belgilagan kutish vaqtiga amal qiladi va qayta ulanadi. |
+| `GIFTY_SERVE` va `exit=` | Jarayon yopilgan. Oldingi xato satri va chiqish kodini tekshiring. |
+
 ## Docker Compose orqali joylash
 
 Quyidagi joylash va jonli sinov amallari audit doirasida bajarilmadi. Lokal sinov uchun ular kerak emas.

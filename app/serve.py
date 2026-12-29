@@ -14,6 +14,13 @@ import urllib.request
 from .config import Settings
 
 RESTART_SECONDS = 5
+MAX_RESTART_SECONDS = 60
+
+
+def restart_delay(previous, uptime):
+    if uptime >= MAX_RESTART_SECONDS:
+        return RESTART_SECONDS
+    return min(MAX_RESTART_SECONDS, max(RESTART_SECONDS, 2 * previous))
 
 
 def background(cfg):
@@ -61,15 +68,18 @@ def main():
         "--no-access-log",
     )
     children = {}
+    stopping = False
 
     def stop(*_):
+        nonlocal stopping
+        stopping = True
         for child in [api, *children.values()]:
             child.terminate()
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     # The API creates and upgrades the database before the others open it.
-    while api.poll() is None and not healthy(port):
+    while not stopping and api.poll() is None and not healthy(port):
         time.sleep(0.5)
     names = background(cfg)
     print(
@@ -77,16 +87,30 @@ def main():
         flush=True,
     )
     started = {}
+    delays = {}
+    retry_at = {}
     while api.poll() is None:
         for name in names:
+            if stopping:
+                break
+            now = time.monotonic()
             child = children.get(name)
-            if child and child.poll() is None:
-                continue
-            if time.monotonic() - started.get(name, -RESTART_SECONDS) < RESTART_SECONDS:
-                continue
             if child:
-                print(f"GIFTY_SERVE | {name} to‘xtadi, qayta ishga tushadi", flush=True)
-            started[name] = time.monotonic()
+                status = child.poll()
+                if status is None:
+                    continue
+                del children[name]
+                delay = restart_delay(delays.get(name, 0), now - started[name])
+                delays[name] = delay
+                retry_at[name] = now + delay
+                print(
+                    f"GIFTY_SERVE | {name} to‘xtadi | exit={status} | "
+                    f"{delay} s dan keyin qayta ishga tushadi",
+                    flush=True,
+                )
+            if now < retry_at.get(name, 0):
+                continue
+            started[name] = now
             children[name] = python(name)
         time.sleep(1)
     stop()

@@ -89,6 +89,53 @@ class EmojiUnsupported(Unsupported):
     """Rejected custom emoji. Rich messages can still be supported."""
 
 
+class PollingError(Problem):
+    """Only fixed, non-sensitive diagnostics may reach the polling logs."""
+
+
+def polling_result(method, response):
+    try:
+        data = response.json()
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        data = {}
+    if response.is_success and data.get("ok") is True:
+        result = data.get("result")
+        if method == "getWebhookInfo":
+            if isinstance(result, dict) and isinstance(result.get("url"), str):
+                return result
+        elif isinstance(result, list) and all(
+            isinstance(u, dict)
+            and type(u.get("update_id")) is int
+            and 0 <= u["update_id"] < 2**63 - 1
+            for u in result
+        ):
+            return result
+        raise PollingError("Telegram javobi kutilgan shaklda emas.", 502)
+
+    code = data.get("error_code")
+    if type(code) is not int or not 400 <= code <= 599:
+        code = response.status_code if response.is_error else 502
+    if code in (401, 404):
+        raise PollingError(
+            "BOT_TOKEN ni tekshiring (faqat BotFather tokeni).", code, 60
+        )
+    if code == 409:
+        raise PollingError(
+            "Boshqa poller yoki faol webhook borligini tekshiring.", code, 10
+        )
+    if code == 429:
+        params = data.get("parameters")
+        wait = params.get("retry_after") if isinstance(params, dict) else None
+        raise PollingError(
+            "Telegram limiti.",
+            code,
+            wait if type(wait) is int and 0 < wait < 2**31 else 5,
+        )
+    raise PollingError("Telegram so‘rovni qabul qilmadi.", code)
+
+
 class Telegram:
     def __init__(self, cfg, transport=None):
         self.cfg = cfg
@@ -101,12 +148,16 @@ class Telegram:
         )
 
     def call(self, method, *, deadline_timeout=None, **body):
+        polling = method in ("getWebhookInfo", "getUpdates")
         try:
-            res = self.http.post(
+            response = self.http.post(
                 method,
                 json=body,
                 timeout=deadline_timeout or (38 if method == "getUpdates" else 8),
-            ).json()
+            )
+            if polling:
+                return polling_result(method, response)
+            res = response.json()
             if isinstance(res, dict) and res.get("ok") is True and "result" in res:
                 return res["result"]
             if (
@@ -124,10 +175,22 @@ class Telegram:
                     (res.get("parameters") or {}).get("retry_after", 5),
                 )
             reason = res.get("error_code") if isinstance(res, dict) else None
-        except (httpx.HTTPError, ValueError) as exc:
+            if type(reason) is not int or not 400 <= reason <= 599:
+                reason = "InvalidResponse"
+        except PollingError as exc:
+            print(f"GIFTY_TELEGRAM | {method} | xato={exc.code}", flush=True)
+            raise
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError) as exc:
             # Only the class name: the message can contain the URL with the token.
             reason = type(exc).__name__
-        # 401 or 404 means Telegram does not recognise BOT_TOKEN.
+            if polling:
+                print(f"GIFTY_TELEGRAM | {method} | xato={reason}", flush=True)
+                message = (
+                    "Telegram ulanish vaqti tugadi."
+                    if isinstance(exc, httpx.TimeoutException)
+                    else "Telegram bilan ulanishda xato."
+                )
+                raise PollingError(message, 503) from None
         print(f"GIFTY_TELEGRAM | {method} | xato={reason}", flush=True)
         raise Problem("Telegram javobi tasdiqlanmadi.", 502)
 

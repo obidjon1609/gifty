@@ -7,11 +7,18 @@ import httpx
 
 from app.config import Settings
 from app.provider import Problem
-from app.serve import background, environment
+from app.serve import background, environment, restart_delay
 from app.telegram import Telegram
 
 
 class ServeTests(unittest.TestCase):
+    def test_repeated_crashes_back_off_and_stable_run_resets_delay(self):
+        waits = [restart_delay(0, 1)]
+        for _ in range(5):
+            waits.append(restart_delay(waits[-1], 1))
+        self.assertEqual(waits, [5, 10, 20, 40, 60, 60])
+        self.assertEqual(restart_delay(waits[-1], 60), 5)
+
     def test_processes_follow_mode_and_transport(self):
         for mode, transport, expected in (
             ("live", "polling", ["app.bot", "app.worker"]),

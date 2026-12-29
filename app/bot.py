@@ -10,7 +10,7 @@ from .dialog import interact
 from .provider import Market, Problem
 from .rental import confirm_offer
 from .store import Store
-from .telegram import Telegram
+from .telegram import PollingError, Telegram
 
 
 def notify(tg, uid, text):
@@ -176,23 +176,40 @@ def main():
         raise SystemExit("Telegram polling uchun live rejim kerak.")
     if cfg.transport != "polling":
         raise SystemExit("Webhook rejimida polling ishlamaydi.")
-    db = Store(cfg)
-    tg = Telegram(cfg)
-    market = Market(cfg)
-    if tg.call("getWebhookInfo").get("url"):
-        raise SystemExit("Botda webhook mavjud. Alohida bot ishlating.")
-    with db.db() as c:
-        c.execute("insert or ignore into poll values(1,0)")
-        offset = c.execute("select offset from poll where id=1").fetchone()[0]
+    poll(Telegram(cfg), Store(cfg), Market(cfg))
+
+
+def poll(tg, db, market):
+    """Retry polling reads in-process. Never change an existing webhook."""
+    check_webhook = True
+    offset = None
+    delay = 2
+    ready = False
     while True:
         try:
+            if check_webhook:
+                stage = "getWebhookInfo"
+                if tg.call(stage)["url"]:
+                    raise PollingError("Webhook faol. Polling kutmoqda.", 409, 60)
+                check_webhook = False
+            if offset is None:
+                stage = "SQLite"
+                with db.db() as c:
+                    c.execute("insert or ignore into poll values(1,0)")
+                    row = c.execute("select offset from poll where id=1").fetchone()
+                offset = row[0]
+            stage = "getUpdates"
             updates = tg.call(
-                "getUpdates",
+                stage,
                 offset=offset,
                 timeout=20,
                 allowed_updates=["message", "pre_checkout_query", "callback_query"],
             )
             received = time.monotonic()
+            if not ready:
+                print("GIFTY_BOT | getUpdates OK | polling ishlayapti", flush=True)
+                ready = True
+            stage = "update"
             for update in updates:
                 if update.get("pre_checkout_query"):
                     _checks.submit(handle, update, tg, db, market, received)
@@ -211,8 +228,26 @@ def main():
                 offset = update["update_id"] + 1
                 with db.db(timeout=0.35) as c:
                     c.execute("update poll set offset=? where id=1", (offset,))
-        except (Problem, sqlite3.Error):
-            time.sleep(1)
+            delay = 2
+        except (Problem, sqlite3.Error) as exc:
+            ready = False
+            wait = delay
+            if isinstance(exc, PollingError):
+                reason = f"{exc.code} | {exc}"
+                wait = max(wait, exc.retry)
+                if exc.code == 409:
+                    check_webhook = True
+            elif isinstance(exc, sqlite3.Error):
+                reason = "SQLite | " + getattr(exc, "sqlite_errorname", "xato")
+            else:
+                # Never log arbitrary exceptions, update contents or credentials.
+                reason = "Yangilanishni qayta ishlashda xato."
+            print(
+                f"GIFTY_BOT | {stage} | {reason} | {wait} s dan keyin qayta urinish",
+                flush=True,
+            )
+            time.sleep(wait)
+            delay = min(60, delay * 2)
 
 
 if __name__ == "__main__":
