@@ -123,8 +123,12 @@ class Telegram:
                     429,
                     (res.get("parameters") or {}).get("retry_after", 5),
                 )
-        except (httpx.HTTPError, ValueError):
-            pass
+            reason = res.get("error_code") if isinstance(res, dict) else None
+        except (httpx.HTTPError, ValueError) as exc:
+            # Only the class name: the message can contain the URL with the token.
+            reason = type(exc).__name__
+        # 401 or 404 means Telegram does not recognise BOT_TOKEN.
+        print(f"GIFTY_TELEGRAM | {method} | xato={reason}", flush=True)
         raise Problem("Telegram javobi tasdiqlanmadi.", 502)
 
     def invoice(self, r):

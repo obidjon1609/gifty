@@ -73,6 +73,8 @@ class Settings:
     def __post_init__(self):
         # Both the bot and Mini App add the @ when displaying the username.
         object.__setattr__(self, "support", self.support.strip().removeprefix("@"))
+        # A pasted space, newline or quote would make Telegram reject the token.
+        object.__setattr__(self, "token", self.token.strip().strip("\"'").strip())
         object.__setattr__(self, "url", _origin(self.url))
         object.__setattr__(self, "web_url", _origin(self.web_url))
         object.__setattr__(self, "wallet", self.wallet.strip())
